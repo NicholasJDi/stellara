@@ -107,10 +107,13 @@ export function sortDataBySearch(data, searchScheme, inputText = "", inputTags =
 							const rangeParity = Boolean(searchItem.enforce_parity ?? false);
 							for (const token of inputTokens) {
 								const parts = token.split("|");
-								if (parts.length === 2) {
+								if (parts.length <= 2) {
 									let [start, end] = parts;
-									if (start > end) {
+									if (start && end && start > end) {
 										[start, end] = [end, start];
+									}
+									if (end === undefined) {
+										end = start;
 									}
 									for (const searchToken of value) {
 										const startToken = searchToken.slice(0, rangeParity ? start.length : undefined);
