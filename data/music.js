@@ -359,7 +359,7 @@ document.addEventListener("click", event => {
 	if (!dropdown.parentElement.contains(event.target)) {
 		dropdown.classList.remove('open');
 		dropdown.parentElement.querySelector('.play-button').style.zIndex = '';
-		dropdown.parentElement.querySelector('.play-button').style.zIndex = '';
+		dropdown.parentElement.querySelector('.dropdown-button').style.zIndex = '';
 	}
 });
 
