@@ -183,7 +183,7 @@
 	};
 
 	audio.oncanplay = () => {
-		if (playing) audio.play();
+		if (playing) audio.play().catch(() => playing = false);
 	};
 
 	audio.onplay = () => {
@@ -307,10 +307,10 @@
 	audio.loop = loopButton.classList.toggle('pressed', (loop !== undefined || data.loop || false));
 
 	playPause.onpointerdown = () => {
-		if (playing) {
+		if (!audio.paused) {
 			audio.pause();
 		} else {
-			audio.play();
+			audio.play().catch(() => {});
 		}
 	};
 
@@ -332,7 +332,7 @@
 	window.player = audio;
 
 	navigator.mediaSession?.setActionHandler('play', () => {
-		audio.play();
+		audio.play().catch(() => {});
 	});
 
 	navigator.mediaSession?.setActionHandler('pause', () => {
