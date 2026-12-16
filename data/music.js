@@ -88,7 +88,7 @@ const visibleSongListItems = new Set();
 
 const data = new Map();
 
-let rawData = '';
+let rawData = [];
 
 let searchQuery = ''
 let sortMode = ''
@@ -481,9 +481,17 @@ const dataParam = searchParams.get('data') || 'https://stellara.nicholasjdi.dev/
 
 searchQuery = queryParam;
 sortMode = sortParam;
-loadData( await fetchJsonData( isValidUrl(dataParam) ? dataParam : `https://stellara.nicholasjdi.dev/data/music/data/${dataParam}.json`, []));
-search();
+let paramData = [];
+try {
+	const dataJSON = JSON.parse(dataParam);
+	if (!dataJSON || !typeof dataJSON === "object" || !Array.isArray(dataJSON)) throw new Error("Invalid list data");
+	paramData = dataJSON;
+} catch {
+	paramData = await fetchJsonData(isValidUrl(dataParam) ? dataParam : `https://stellara.nicholasjdi.dev/data/music/data/${dataParam}.json`, []);
+}
 
+loadData(paramData);
+search();
 menuFull(localStorage.getItem('menu-full') === 'true');
 handleHash();
 
@@ -517,7 +525,7 @@ window.player.next = (currentId) => {
 	const id = items[nextIndex]?.id;
 	if (!id) return {};
 
-	updateParam("player", id);
+	updateParam('player', id);
 
 	const song = data.get(id);
 	const src = song.file_art ?? song.file ?? song.file_library ?? '';
@@ -542,7 +550,7 @@ window.player.previous = (currentId) => {
 	const id = items[prevIndex]?.id;
 	if (!id) return {};
 
-	updateParam("player", id);
+	updateParam('player', id);
 
 	const song = data.get(id);
 	const src = song.file_art ?? song.file ?? song.file_library ?? '';
@@ -556,4 +564,12 @@ window.player.previous = (currentId) => {
 	return playerData;
 }
 
-if (playerParam !== window.player.data?.id) playSong(playerParam);
+// start player
+try {
+	const playerData = JSON.parse(playerParam);
+	if (!playerData || !typeof playerData === "object" || Array.isArray(playerData)) throw new Error("Invalid player data");
+	sessionStorage.setItem('player-playing', true);
+	window.player.data = playerData;
+} catch {
+	if (playerParam !== window.player.data?.id) playSong(playerParam);
+}

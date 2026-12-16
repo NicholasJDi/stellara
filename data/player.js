@@ -79,7 +79,7 @@
 	let data = existing.data || JSON.parse(localStorage.getItem('player') || '{}');
 	let playing = sessionStorage.getItem('player-playing') === 'true';
 	let volume = Number(localStorage.getItem('player-volume') || '0.5');
-	if (!isFinite(volume)) volume = 0.5
+	if (!isFinite(volume)) volume = 0.5;
 
 	let volumeSeeking = false;
 	let timeSeeking = false;
@@ -115,8 +115,10 @@
 				return data;
 			},
 			set(d) {
-				data = d
-				reset()
+				if (d && typeof d === "object" && !Array.isArray(d)) {
+					data = d;
+					reset();
+				}
 			}
 		},
 	});
@@ -163,7 +165,7 @@
 	function next() {
 		if (nextHandler) {
 			data = nextHandler(data.id);
-			sessionStorage.setItem('player-playing', true)
+			sessionStorage.setItem('player-playing', true);
 			reset();
 		}
 	}
@@ -171,7 +173,7 @@
 	function previous() {
 		if (previousHandler) {
 			data = previousHandler(data.id);
-			sessionStorage.setItem('player-playing', true)
+			sessionStorage.setItem('player-playing', true);
 			reset();
 		}
 	}
@@ -181,7 +183,7 @@
 	};
 
 	audio.oncanplay = () => {
-		if (playing) audio.play()
+		if (playing) audio.play();
 	};
 
 	audio.onplay = () => {
@@ -232,7 +234,7 @@
 	};
 
 	audio.onvolumechange = () => {
-		volume = audio.volume
+		volume = audio.volume;
 		localStorage.setItem('player-volume', volume);
 		if (!volumeSeeking) {
 			volumeBar.value = volume * 100;
